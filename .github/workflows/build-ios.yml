@@ -64,22 +64,53 @@ jobs:
           mv box/Libbox.xcframework Frameworks/Libbox/Libbox.xcframework
           ls Frameworks/Libbox
 
+      - name: Resolve Swift packages
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies \
+              -project sing-box.xcodeproj -scheme SFI \
+              -skipMacroValidation -skipPackagePluginValidation; then
+              echo "resolve ok on attempt $i"
+              break
+            fi
+            echo "resolve attempt $i failed; cleaning derived data"
+            rm -rf ~/Library/Developer/Xcode/DerivedData
+            sleep 5
+          done
+          ls -la sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/ || true
+
       - name: Build app (unsigned archive)
         run: |
           set -e
-          xcodebuild archive \
-            -project sing-box.xcodeproj \
-            -scheme SFI \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath build/SFI.xcarchive \
-            -skipMacroValidation \
-            -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            BASE_PACKAGE_IDENTIFIER=com.shoupengwen.relay
+          EXTRA=""
+          if [ -f sing-box.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ]; then
+            EXTRA="-disableAutomaticPackageResolution"
+          fi
+          ok=0
+          for i in 1 2 3; do
+            if xcodebuild archive \
+              -project sing-box.xcodeproj \
+              -scheme SFI \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath build/SFI.xcarchive \
+              -skipMacroValidation \
+              -skipPackagePluginValidation \
+              $EXTRA \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              BASE_PACKAGE_IDENTIFIER=com.shoupengwen.relay; then
+              ok=1
+              break
+            fi
+            echo "archive attempt $i failed; cleaning derived data"
+            rm -rf ~/Library/Developer/Xcode/DerivedData
+            sleep 5
+          done
+          [ "$ok" = "1" ]
 
       - name: Package unsigned ipa
         run: |
