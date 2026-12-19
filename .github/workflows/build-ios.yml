@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: SagerNet/sing-box
-          ref: v1.14.10
+          ref: cabe4b2386ce26fac20e9309bc1e59d45e84170d
           path: box
 
       - name: Select latest Xcode
