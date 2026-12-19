@@ -51,17 +51,15 @@ jobs:
         run: |
           set -e
           cd box
-          make lib_install
-          gomobile init
-          go run ./cmd/internal/build_libbox -target apple -platform ios
-          ls -la Libbox.xcframework | head
+          make lib_apple
+          ls -la build/ffi
 
       - name: Place Libbox into project
         run: |
           set -e
           mkdir -p Frameworks/Libbox
           rm -rf Frameworks/Libbox/Libbox.xcframework
-          mv box/Libbox.xcframework Frameworks/Libbox/Libbox.xcframework
+          mv box/build/ffi/Libbox.xcframework Frameworks/Libbox/Libbox.xcframework
           ls Frameworks/Libbox
 
       - name: Resolve Swift packages
