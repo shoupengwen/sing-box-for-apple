@@ -1,0 +1,13 @@
+// swift-tools-version:5.9
+import PackageDescription
+
+let package = Package(
+    name: "Libbox",
+    platforms: [.iOS(.v15), .macOS(.v13), .tvOS(.v17)],
+    products: [
+        .library(name: "Libbox", targets: ["Libbox"]),
+    ],
+    targets: [
+        .binaryTarget(name: "Libbox", path: "Libbox.xcframework"),
+    ]
+)
