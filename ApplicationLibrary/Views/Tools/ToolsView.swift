@@ -32,6 +32,28 @@ public struct ToolsView: View {
 
     public init() {}
 
+    @ViewBuilder
+    private func tailscaleEndpointLabel(_ endpoint: TailscaleEndpointData) -> some View {
+        let isSole = tailscaleViewModel.endpoints.count == 1
+        HStack {
+            if isSole {
+                Label("Tailscale", systemImage: "point.3.filled.connected.trianglepath.dotted")
+            } else {
+                Label("Tailscale: \(endpoint.endpointTag)", systemImage: "point.3.filled.connected.trianglepath.dotted")
+            }
+            #if !os(tvOS)
+                if sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) {
+                    Spacer()
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundStyle(.red)
+                }
+            #endif
+        }
+        #if !os(tvOS)
+            .badge(sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) ? 0 : Int(endpoint.unreadFileCount))
+        #endif
+    }
+
     public var body: some View {
         WithPerceptionTracking {
             @Bindable var tailscaleViewModel = tailscaleViewModel
@@ -44,25 +66,7 @@ public struct ToolsView: View {
                                 FormNavigationLink {
                                     TailscaleEndpointView(viewModel: tailscaleViewModel, endpointTag: endpoint.endpointTag)
                                 } label: {
-                                    HStack {
-                                        Group {
-                                            if tailscaleViewModel.endpoints.count == 1 {
-                                                Label("Tailscale", systemImage: "point.3.filled.connected.trianglepath.dotted")
-                                            } else {
-                                                Label("Tailscale: \(endpoint.endpointTag)", systemImage: "point.3.filled.connected.trianglepath.dotted")
-                                            }
-                                        }
-                                        #if !os(tvOS)
-                                            if sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) {
-                                                Spacer()
-                                                Image(systemName: "exclamationmark.circle.fill")
-                                                    .foregroundStyle(.red)
-                                            }
-                                        #endif
-                                    }
-                                    #if !os(tvOS)
-                                    .badge(sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) ? 0 : Int(endpoint.unreadFileCount))
-                                    #endif
+                                    tailscaleEndpointLabel(endpoint)
                                 }
                                 #if !os(tvOS)
                                 .contextMenu {
