@@ -60,10 +60,10 @@ jobs:
       - name: Place Libbox into project
         run: |
           set -e
-          mkdir -p Frameworks/Libbox
-          rm -rf Frameworks/Libbox/Libbox.xcframework
-          mv box/build/ffi/Libbox.xcframework Frameworks/Libbox/Libbox.xcframework
+          rm -rf Frameworks/Libbox
+          mv box/build/ffi/Libbox Frameworks/Libbox
           ls Frameworks/Libbox
+          head -40 Frameworks/Libbox/Package.swift || true
 
       - name: Resolve Swift packages
         continue-on-error: true
