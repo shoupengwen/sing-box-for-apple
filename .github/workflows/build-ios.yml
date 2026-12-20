@@ -116,9 +116,15 @@ jobs:
       - name: Package unsigned ipa
         run: |
           set -e
+          APP_DIR=build/SFI.xcarchive/Products/Applications
+          ls "$APP_DIR"
+          APP=$(find "$APP_DIR" -maxdepth 1 -name "*.app" | head -1)
+          echo "packaging: $APP"
+          rm -rf build/Payload
           mkdir -p build/Payload
-          cp -R build/SFI.xcarchive/Products/Applications/SFI.app build/Payload/
+          cp -R "$APP" build/Payload/
           cd build
+          rm -f SFI-unsigned.ipa
           zip -qry SFI-unsigned.ipa Payload
           ls -la SFI-unsigned.ipa
 
