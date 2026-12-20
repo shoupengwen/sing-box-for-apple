@@ -24,6 +24,7 @@ jobs:
           repository: SagerNet/sing-box
           ref: cabe4b2386ce26fac20e9309bc1e59d45e84170d
           path: box
+          fetch-depth: 0
 
       - name: Select latest Xcode
         uses: maxim-lobanov/setup-xcode@v1
@@ -52,7 +53,9 @@ jobs:
           set -e
           cd box
           make lib_apple
-          ls -la build/ffi
+          echo "=== output listing ==="
+          find "$PWD" -maxdepth 4 -name "*.xcframework" 2>/dev/null
+          find "$PWD/build" -maxdepth 4 2>/dev/null | head -30
 
       - name: Place Libbox into project
         run: |
